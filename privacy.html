@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — BijoyType Pro</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .policy-wrap {
+      max-width: 760px;
+      margin: 2rem auto;
+      padding: 2rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+    }
+    .policy-wrap h1 { margin-top: 0; font-size: 1.7rem; }
+    .policy-wrap h2 { margin-top: 1.5rem; font-size: 1.15rem; color: var(--primary); }
+    .policy-wrap p, .policy-wrap li { color: var(--text-muted); line-height: 1.65; }
+    .policy-back { display: inline-block; margin-bottom: 1rem; color: var(--primary); font-weight: 700; text-decoration: none; }
+    .policy-back:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="policy-wrap">
+    <a href="./index.html" class="policy-back">← Back to BijoyType Pro</a>
+    <h1>Privacy Policy — BijoyType Pro</h1>
+    <p><strong>Last updated:</strong> December 2026</p>
+
+    <p>
+      <strong>BijoyType Pro</strong> is a free, client-side Bijoy Bayanno Bangla typing tutor designed for students and computer training institutes. We respect student privacy and do not operate any backend database or tracking servers.
+    </p>
+
+    <h2>1. Information We Access</h2>
+    <p>
+      If you choose to click <em>Sign in with Google</em>, BijoyType Pro requests only minimal Google OAuth permissions:
+    </p>
+    <ul>
+      <li><strong>Basic Profile (<code>openid profile email</code>):</strong> Used solely to display the student's name and avatar inside the browser session and separate local lab profiles.</li>
+      <li><strong>Google Drive App Data (<code>https://www.googleapis.com/auth/drive.appdata</code>):</strong> Used solely to read and write a single progress file (<code>bijoytype-progress.json</code>) inside the user's hidden application-specific Drive folder.</li>
+    </ul>
+
+    <h2>2. What We Never Do</h2>
+    <ul>
+      <li>We <strong>cannot</strong> see, read, list, modify, or delete any of your personal files, photos, or folders in Google Drive.</li>
+      <li>We <strong>never</strong> transmit, sell, or store your personal data or typing progress on any third-party server. All communication happens directly between your browser and Google APIs.</li>
+      <li>No ads, no analytics trackers, and no third-party cookies.</li>
+    </ul>
+
+    <h2>3. Data Storage &amp; Deletion</h2>
+    <p>
+      Your progress is stored in your browser's local storage and (if signed in) in your own Google Drive <code>appDataFolder</code>. You may sign out at any time, reset progress inside the app, or revoke access anytime from your <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">Google Account Permissions</a> page.
+    </p>
+
+    <h2>4. Contact</h2>
+    <p>
+      For questions about BijoyType Pro or its privacy practices, please open an issue on the <a href="https://github.com/mizan42047/bijoytype-pro" target="_blank" rel="noopener">GitHub repository</a>.
+    </p>
+  </main>
+</body>
+</html>

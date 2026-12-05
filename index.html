@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BijoyType Pro — বিজয় বায়ান্নো টাইপিং টিউটর</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <button type="button" id="brand-home" class="brand-btn" aria-label="BijoyType Pro Home">
+          <span class="brand-icon" aria-hidden="true">⌨</span>
+          <span class="brand-text">
+            <strong>BijoyType <span class="brand-accent">Pro</span></strong>
+            <small>বিজয় বায়ান্নো টিউটর</small>
+          </span>
+        </button>
+
+        <nav class="main-nav" aria-label="Primary">
+          <button type="button" class="nav-pill is-active" data-view="dashboard" aria-current="page">
+            📚 লেসনসমূহ
+          </button>
+          <button type="button" class="nav-pill" data-view="sandbox">
+            ✍️ ফ্রি বিজয় প্র্যাকটিস
+          </button>
+          <button type="button" id="btn-open-cheatsheet" class="nav-pill">
+            📋 বিজয় চার্ট
+          </button>
+        </nav>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="xp-pill" aria-label="Earned stars and XP">
+          <span class="star-icon" aria-hidden="true">★</span>
+          <span id="nav-stars">0/48</span>
+          <span class="divider-dot" aria-hidden="true">•</span>
+          <span id="nav-xp">0 XP</span>
+        </div>
+
+        <button type="button" id="btn-mode-toggle" class="ctrl-btn" aria-pressed="true"
+          title="বিজয় ক্লাসিক (ি/ে আগে) বনাম ইউনিকোড লজিক্যাল (ি/ে পরে)">
+          <span class="ctrl-dot" aria-hidden="true"></span>
+          <span id="mode-label">Classic Order</span>
+        </button>
+
+        <button type="button" id="btn-sound-toggle" class="ctrl-icon-btn" aria-pressed="true" aria-label="Toggle sound effects">
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+        </button>
+
+        <button type="button" id="btn-theme-toggle" class="ctrl-icon-btn" aria-pressed="false" aria-label="Toggle dark mode">
+          <span id="theme-icon" aria-hidden="true">🌙</span>
+        </button>
+
+        <button type="button" id="btn-account" class="account-btn" aria-label="Google Drive Login & Sync">
+          <span id="account-avatar" class="account-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" focusable="false">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+            </svg>
+          </span>
+          <span id="account-label" class="account-label">Google লগইন</span>
+          <span id="sync-dot" class="sync-dot" hidden aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ================= VIEW 1: LESSONS DASHBOARD ================= -->
+    <section id="view-dashboard" class="view is-visible" aria-labelledby="dash-heading">
+      <div class="hero-card">
+        <div class="hero-left">
+          <span class="hero-kicker">🇧🇩 IT Institute & Student Training Edition</span>
+          <h1 id="dash-heading">বিজয় বায়ান্নো টাইপিং শেখো — খেলার ছলে, ১০ আঙুলে!</h1>
+          <p class="hero-sub">
+            কোনো সফটওয়্যার ইনস্টল ছাড়াই সরাসরি ব্রাউজারে আসল <strong>Bijoy Bayanno</strong> লেআউট প্র্যাকটিস করো। প্রতিটি অক্ষরে লাইভ কী-গাইড, আঙুলের নির্দেশনা, WPM ও স্টার রিওয়ার্ড!
+          </p>
+          <div class="hero-actions">
+            <button type="button" id="btn-continue-lesson" class="btn-primary btn-lg">
+              ▶ <span id="continue-label">লেসন ১ শুরু করো</span>
+            </button>
+            <button type="button" id="btn-hero-sandbox" class="btn-secondary btn-lg">
+              ✍️ ফ্রি বিজয় প্যাড
+            </button>
+            <button type="button" id="btn-reset-progress" class="btn-ghost" title="Reset saved progress">
+              রিসেট
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-stats-grid" aria-label="Overall progress statistics">
+          <div class="stat-tile">
+            <span class="stat-label">সম্পন্ন লেসন</span>
+            <strong id="dash-completed" class="stat-value">0 / 16</strong>
+            <div class="mini-bar"><div id="dash-progress-fill" class="mini-bar-fill"></div></div>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">সর্বোচ্চ গতি</span>
+            <strong id="dash-best-wpm" class="stat-value">0 <small>WPM</small></strong>
+            <span class="stat-sub">টার্গেট: ২০+ WPM</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">গড় নির্ভুলতা</span>
+            <strong id="dash-avg-acc" class="stat-value">0%</strong>
+            <span class="stat-sub">টার্গেট: ৯৫%+</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">মোট স্টার ও XP</span>
+            <strong id="dash-stars-xp" class="stat-value">★ 0</strong>
+            <span id="dash-xp-sub" class="stat-sub">0 XP অর্জিত</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="track-filter-bar" role="tablist" aria-label="Lesson difficulty tracks">
+        <button type="button" class="filter-tab is-active" data-track="all" role="tab" aria-selected="true">সব লেসন (16)</button>
+        <button type="button" class="filter-tab" data-track="beginner" role="tab" aria-selected="false">🟢 Beginner (1–8)</button>
+        <button type="button" class="filter-tab" data-track="intermediate" role="tab" aria-selected="false">🔵 Intermediate (9–12)</button>
+        <button type="button" class="filter-tab" data-track="advanced" role="tab" aria-selected="false">🟣 Advanced (13–15)</button>
+        <button type="button" class="filter-tab" data-track="speed" role="tab" aria-selected="false">🔥 Speed Test (16)</button>
+      </div>
+
+      <div id="tracks-container" class="tracks-container"></div>
+    </section>
+
+    <!-- ================= VIEW 2: ACTIVE TYPING STAGE ================= -->
+    <section id="view-stage" class="view" aria-labelledby="stage-lesson-title" hidden>
+      <div class="stage-header">
+        <div class="stage-title-group">
+          <button type="button" id="btn-back-dashboard" class="btn-back">← লেসন তালিকা</button>
+          <div>
+            <div class="stage-meta-row">
+              <span id="stage-badge" class="lesson-badge">Lesson 1</span>
+              <span id="stage-mode-badge" class="mode-chip">Classic Order (কি = D+J)</span>
+            </div>
+            <h2 id="stage-lesson-title" class="stage-title">হোম রো</h2>
+          </div>
+        </div>
+
+        <div class="stage-metrics" aria-label="Live typing metrics">
+          <div class="metric-pill">
+            <span class="metric-label">WPM</span>
+            <strong id="live-wpm" class="metric-val">0</strong>
+          </div>
+          <div class="metric-pill">
+            <span class="metric-label">Accuracy</span>
+            <strong id="live-acc" class="metric-val">100%</strong>
+          </div>
+          <div class="metric-pill streak-pill" id="streak-pill">
+            <span class="metric-label">Streak</span>
+            <strong id="live-streak" class="metric-val">🔥 0</strong>
+          </div>
+          <div class="metric-pill">
+            <span class="metric-label" id="timer-label">Time</span>
+            <strong id="live-timer" class="metric-val">0:00</strong>
+          </div>
+          <button type="button" id="btn-toggle-hands" class="btn-small" aria-pressed="true">✋ Hands</button>
+          <button type="button" id="btn-restart-lesson" class="btn-small" title="Restart lesson (Esc)">↻ Restart</button>
+        </div>
+      </div>
+
+      <div class="stage-progress-track" role="progressbar" id="stage-progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Lesson progress">
+        <div id="stage-progress-fill" class="stage-progress-fill"></div>
+      </div>
+
+      <div id="stage-tip-bar" class="tip-bar">
+        <span class="tip-icon" aria-hidden="true">💡</span>
+        <span id="stage-tip-text"></span>
+      </div>
+
+      <!-- Prompt & Keystroke Stepper Card -->
+      <div class="prompt-card" id="prompt-card" tabindex="0" role="region" aria-label="Typing area — press keys on your keyboard to type">
+        <div id="focus-hint" class="focus-hint" hidden>এখানে ক্লিক করে টাইপ শুরু করো</div>
+        <div id="token-stream" class="token-stream" lang="bn"></div>
+
+        <!-- Live Multi-Key Stepper Bar -->
+        <div class="stepper-bar" aria-live="polite">
+          <div class="stepper-left">
+            <span class="stepper-caption">এখন টাইপ করো:</span>
+            <span id="stepper-target-bn" class="stepper-bn" lang="bn">ব</span>
+            <span class="stepper-eq" aria-hidden="true">=</span>
+            <div id="stepper-pills" class="stepper-pills"></div>
+          </div>
+          <div id="stepper-finger-hint" class="stepper-finger-hint">
+            ডান তর্জনী (Right Index) → H (ব)
+          </div>
+        </div>
+      </div>
+
+      <!-- Shared Visual Bijoy Keyboard & 10-Finger Hands Container -->
+      <div class="visual-aid-panel">
+        <div class="keyboard-scroll">
+          <div id="stage-keyboard" class="bijoy-keyboard" role="group" aria-label="Interactive Bijoy Bayanno keyboard guide"></div>
+        </div>
+
+        <div id="hands-container" class="hands-container">
+          <div class="hands-svg-wrap" id="hands-svg-wrap" aria-hidden="true"></div>
+          <div class="finger-legend">
+            <span><i class="swatch f-pinky"></i>কনিষ্ঠা (Pinky)</span>
+            <span><i class="swatch f-ring"></i>অনামিকা (Ring)</span>
+            <span><i class="swatch f-middle"></i>মধ্যমা (Middle)</span>
+            <span><i class="swatch f-lindex"></i>বাম তর্জনী (F/G)</span>
+            <span><i class="swatch f-rindex"></i>ডান তর্জনী (H/J)</span>
+            <span><i class="swatch f-thumb"></i>বৃদ্ধাঙ্গুলি (Space)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 3: FREE BIJOY SANDBOX ================= -->
+    <section id="view-sandbox" class="view" aria-labelledby="sandbox-heading" hidden>
+      <div class="sandbox-header">
+        <div>
+          <span class="hero-kicker">✨ No Bijoy Software Install Needed</span>
+          <h2 id="sandbox-heading" class="stage-title">ফ্রি বিজয় বায়ান্নো প্র্যাকটিস প্যাড (Live Bijoy IME)</h2>
+          <p class="sandbox-sub">তোমার ইংরেজি কীবোর্ডে সরাসরি টাইপ করো — স্বয়ংক্রিয়ভাবে আসল বিজয় ক্লাসিক নিয়মে বাংলা লেখা হবে! (যেমন: <code>d + j</code> = কি, <code>g + f</code> = আ, <code>j + g + Shift+N</code> = ক্ষ, <code>c + j + f</code> = কো)</p>
+        </div>
+        <div class="sandbox-actions">
+          <button type="button" id="btn-sandbox-copy" class="btn-primary">📋 বাংলা কপি করো</button>
+          <button type="button" id="btn-sandbox-clear" class="btn-secondary">🗑️ মুছে ফেলো</button>
+        </div>
+      </div>
+
+      <div class="sandbox-box-card">
+        <div class="sandbox-toolbar">
+          <span class="sandbox-status">🟢 Bijoy Classic IME চালু আছে (ক্লিক করে টাইপ করো)</span>
+          <div class="sandbox-stats">
+            <span>অক্ষর: <strong id="sandbox-chars">0</strong></span>
+            <span>শব্দ: <strong id="sandbox-words">0</strong></span>
+          </div>
+        </div>
+
+        <div id="sandbox-editor" class="sandbox-editor" tabindex="0" role="textbox" aria-multiline="true" aria-label="Bijoy Bangla typing sandbox" lang="bn">
+          <span id="sandbox-output" class="sandbox-output"></span><span class="sandbox-caret" aria-hidden="true"></span>
+        </div>
+
+        <div class="sandbox-trail">
+          <span class="trail-label">সাম্প্রতিক কী:</span>
+          <div id="sandbox-history" class="trail-chips">
+            <span class="trail-empty">ইংরেজি কীবোর্ডে যেকোনো কী চাপো (অথবা নিচের কীবোর্ডে ক্লিক করো)...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="visual-aid-panel">
+        <div class="keyboard-scroll">
+          <div id="sandbox-keyboard" class="bijoy-keyboard" role="group" aria-label="Clickable Bijoy Bayanno keyboard"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= CELEBRATION RESULTS DIALOG ================= -->
+  <dialog id="result-dialog" class="modal-dialog" aria-labelledby="res-title">
+    <div class="modal-content result-modal">
+      <div id="res-stars" class="res-stars" aria-label="Star rating">★★★</div>
+      <h2 id="res-title" class="res-title">অসাধারণ পারফরম্যান্স!</h2>
+      <p id="res-subtitle" class="res-subtitle">তুমি লেসনটি দারুণভাবে সম্পন্ন করেছো!</p>
+
+      <div class="res-grid">
+        <div class="res-box">
+          <span>Net WPM</span>
+          <strong id="res-wpm">28</strong>
+        </div>
+        <div class="res-box">
+          <span>Accuracy</span>
+          <strong id="res-acc">98%</strong>
+        </div>
+        <div class="res-box">
+          <span>Best Streak</span>
+          <strong id="res-streak">🔥 34</strong>
+        </div>
+        <div class="res-box xp-box">
+          <span>Reward</span>
+          <strong id="res-xp">+60 XP</strong>
+        </div>
+      </div>
+
+      <div id="res-weak-box" class="weak-box" hidden>
+        <h3>🎯 যে বর্ণগুলোতে একটু বেশি প্র্যাকটিস দরকার:</h3>
+        <div id="res-weak-list" class="weak-list"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-res-next" class="btn-primary btn-lg">পরবর্তী লেসন →</button>
+        <button type="button" id="btn-res-retry" class="btn-secondary">↻ আবার প্র্যাকটিস</button>
+        <button type="button" id="btn-res-dash" class="btn-ghost">সব লেসন</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ================= BIJOY CHEAT SHEET DIALOG (PRINTABLE) ================= -->
+  <dialog id="cheatsheet-dialog" class="modal-dialog modal-wide" aria-labelledby="cs-title">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h2 id="cs-title">📋 বিজয় বায়ান্নো (Bijoy Bayanno) কমপ্লিট চিট শিট</h2>
+          <p class="modal-desc">ক্লাসরুম হ্যান্ডআউট ও দ্রুত রেফারেন্সের জন্য প্রিন্ট করা যাবে</p>
+        </div>
+        <div class="modal-header-btns">
+          <button type="button" id="btn-print-sheet" class="btn-secondary">🖨️ প্রিন্ট করো</button>
+          <button type="button" id="btn-close-sheet" class="btn-ghost" aria-label="Close cheat sheet">✕ বন্ধ</button>
+        </div>
+      </div>
+
+      <div class="cs-grid">
+        <section class="cs-section">
+          <h3>১. স্বরবর্ণ লেখার নিয়ম (G লিংক কী)</h3>
+          <div class="cs-chips" id="cs-vowels"></div>
+        </section>
+
+        <section class="cs-section">
+          <h3>২. কার চিহ্ন ও ক্লাসিক নিয়ম</h3>
+          <div class="cs-chips" id="cs-kars"></div>
+        </section>
+
+        <section class="cs-section">
+          <h3>৩. ফলা, রেফ ও বিশেষ চিহ্ন</h3>
+          <div class="cs-chips" id="cs-special"></div>
+        </section>
+
+        <section class="cs-section cs-full">
+          <h3>৪. সবচেয়ে বেশি ব্যবহৃত ২০টি যুক্তবর্ণ (বর্ণ + G + বর্ণ)</h3>
+          <div class="cs-chips cs-conjuncts" id="cs-juktakkhor"></div>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ================= GOOGLE DRIVE ACCOUNT & SYNC DIALOG ================= -->
+  <dialog id="account-dialog" class="modal-dialog" aria-labelledby="acc-title">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h2 id="acc-title">☁️ Google Drive প্রগ্রেস সিঙ্ক</h2>
+          <p class="modal-desc">কোনো ডাটাবেজ ছাড়াই প্রতিটি স্টুডেন্টের প্রগ্রেস নিজের Google Drive-এ সেভ থাকবে</p>
+        </div>
+        <button type="button" id="btn-close-account" class="btn-ghost" aria-label="Close account modal">✕ বন্ধ</button>
+      </div>
+
+      <!-- Signed-Out View -->
+      <div id="acc-signed-out-panel" class="acc-panel">
+        <div class="acc-privacy-note">
+          <strong>🔒 ১০০% প্রাইভেট ও নিরাপদ:</strong> এই অ্যাপ শুধু স্টুডেন্টের Drive-এর গোপন <code>appDataFolder</code>-এ একটি ছোট JSON ফাইল (<code>bijoytype-progress.json</code>) সেভ করে। স্টুডেন্টের অন্য কোনো ফাইল দেখতে বা ছুঁতে পারে না।
+        </div>
+
+        <div id="acc-file-warning" class="acc-warn-box" hidden>
+          ⚠️ Google লগইন <code>file://</code> থেকে কাজ করে না। ল্যাবে <code>http://localhost:8765</code> অথবা অনলাইন লিংক (GitHub Pages / Netlify) থেকে ওপেন করো। অফলাইনের জন্য নিচের JSON ব্যাকআপ ব্যবহার করতে পারো।
+        </div>
+
+        <button type="button" id="btn-google-signin" class="btn-google-full">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+          </svg>
+          <span>Sign in with Google (Drive Sync চালু করো)</span>
+        </button>
+
+        <details id="client-id-setup-details" class="setup-details">
+          <summary>⚙️ টিচার সেটআপ: Google Client ID যুক্ত করো (একবারই করতে হবে)</summary>
+          <div class="setup-body">
+            <ol class="setup-steps">
+              <li><a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a>-এ গিয়ে নতুন ফ্রি প্রজেক্ট বানাও ও <strong>Google Drive API</strong> চালু করো।</li>
+              <li><strong>OAuth Consent Screen</strong> → External সিলেক্ট করে অ্যাপের নাম (<code>BijoyType Pro</code>) দাও এবং Scope-এ <code>drive.appdata</code> যোগ করো।</li>
+              <li><strong>Credentials → Create OAuth Client ID → Web Application</strong> বেছে নিয়ে <em>Authorized JavaScript Origins</em>-এ এই লিংকটি দাও:
+                <div class="origin-copy-row">
+                  <code id="current-origin-text">http://localhost:8765</code>
+                  <button type="button" id="btn-copy-origin" class="btn-small">কপি</button>
+                </div>
+              </li>
+              <li>তৈরি হওয়া <strong>Client ID</strong> নিচে পেস্ট করে সেভ করো (অথবা স্থায়ীভাবে <code>drive-sync.js</code>-এ বসিয়ে দাও):</li>
+            </ol>
+
+            <form id="client-id-form" class="client-id-form">
+              <label for="google-client-id-input">Google OAuth Client ID</label>
+              <span id="client-id-hint" class="field-hint">যেমন: 1234567890-xxxx.apps.googleusercontent.com</span>
+              <div class="client-id-row">
+                <input id="google-client-id-input" type="text" aria-describedby="client-id-hint" placeholder="xxxx.apps.googleusercontent.com" />
+                <button type="submit" class="btn-primary">সেভ</button>
+              </div>
+            </form>
+          </div>
+        </details>
+      </div>
+
+      <!-- Signed-In View -->
+      <div id="acc-signed-in-panel" class="acc-panel" hidden>
+        <div class="student-profile-card">
+          <img id="acc-user-pic" class="student-pic" src="" alt="" width="48" height="48" hidden />
+          <div id="acc-user-initials" class="student-initials" aria-hidden="true">S</div>
+          <div class="student-info">
+            <strong id="acc-user-name">Student</strong>
+            <span id="acc-user-email">student@gmail.com</span>
+            <span id="acc-sync-badge" class="sync-status-badge">☁️ Google Drive-এ সিঙ্ক করা আছে</span>
+          </div>
+        </div>
+
+        <div class="acc-signed-actions">
+          <button type="button" id="btn-sync-now" class="btn-primary">🔄 এখনই Drive Sync করো</button>
+          <button type="button" id="btn-google-signout" class="btn-secondary">🚪 সাইন আউট (পরের স্টুডেন্টের জন্য)</button>
+        </div>
+
+        <p class="lab-tip">
+          💡 <strong>ল্যাব টিপস:</strong> ক্লাস শেষে সাইন আউট করলে এই পিসি থেকে তোমার সেশন ক্লিয়ার হয়ে যাবে, কিন্তু তোমার সব স্টার ও WPM নিরাপদে নিজের Google Drive-এ জমা থাকবে।
+        </p>
+      </div>
+
+      <!-- Offline Backup Section (Always Available) -->
+      <div class="backup-divider">
+        <span>অফলাইন ব্যাকআপ (ইন্টারনেট না থাকলে)</span>
+      </div>
+      <div class="backup-actions">
+        <button type="button" id="btn-export-json" class="btn-small">⬇️ প্রগ্রেস ডাউনলোড (.json)</button>
+        <label class="btn-small file-import-label" for="input-import-json">⬆️ ব্যাকআপ লোড (.json)</label>
+        <input type="file" id="input-import-json" accept="application/json,.json" hidden />
+        <a href="./privacy.html" target="_blank" rel="noopener" class="btn-ghost privacy-link">🔒 Privacy Policy</a>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script defer src="./bijoy-engine.js"></script>
+  <script defer src="./lessons.js"></script>
+  <script defer src="./bn-symbols.js"></script>
+  <script defer src="./drive-sync.js"></script>
+  <script defer src="./app.js"></script>
+</body>
+</html>
