@@ -19,9 +19,11 @@
   - One-click switch between **Bijoy Classic Order (`কি = d + j`)** and **Unicode Logical Order (`কি = j + d`)**.
 - **✍️ Built-in Free Bijoy Practice Pad (Live Browser Bijoy IME):**
   - Type authentic Bijoy Bayanno directly on any English QWERTY keyboard without installing Bijoy software, and copy Unicode Bangla with one click!
-- **☁️ Zero-Database Google Drive Sync (`drive.appdata`):**
-  - Students sign in with their own Gmail to save progress privately inside their own Google Drive (`appDataFolder/bijoytype-progress.json`).
-  - Shared Lab PC safe sign-out + Offline `.json` Backup Export/Import.
+- **👤 2-Second Student Login & 1-Click Magic Sync Link (Zero Database!):**
+  - Students simply enter their **Name + Roll** — no passwords, no API keys, no server setup!
+  - Multi-student profile switcher for shared IT institute lab PCs.
+  - **Magic Sync Link (`#sync=...`) & WhatsApp Save:** Carry full progress (stars, WPM, XP) to home or another PC in 1 click!
+  - **Teacher Class Report:** View all students' scores on a PC and download an **Excel-ready CSV report** (`UTF-8 BOM` Bangla compatible) in 1 click.
 - **📋 Printable Bijoy Cheat Sheet:** Ready-to-print classroom handout covering vowels, kars, folas, reph, and 20 essential conjuncts.
 
 ---

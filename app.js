@@ -16,15 +16,13 @@
   } = window.BijoyEngine;
   const { TRACKS, LESSONS } = window.BijoyLessons;
   const { SIGN_LABELS, symbolSVG, formatBnUI } = window.BnSymbols;
-  const { DriveSyncManager, mergeProgress } = window.BijoyDriveSync;
+  const { StudentAccountManager, mergeProgress } = window.BijoyStudentAuth;
 
 function friendlyBn(ch) {
   return SIGN_LABELS[ch] || ch;
 }
 
-const LEGACY_STORAGE_KEY = 'bijoytype_pro_v1';
-const GUEST_STORAGE_KEY = 'bijoytype_pro_guest_v1';
-const driveSync = new DriveSyncManager();
+const studentAuth = new StudentAccountManager(LESSONS);
 
 // ==================== SOUND ENGINE (Web Audio API — zero external files) ====================
 class SoundFX {
@@ -106,55 +104,14 @@ class SoundFX {
 
 const sfx = new SoundFX();
 
-// ==================== PERSISTENT STATE (Per-Student Local + Google Drive Sync) ====================
-function defaultProgress() {
-  return {
-    xp: 0,
-    completed: {}, // lessonId -> { stars, bestWpm, bestAcc }
-    mode: 'classic',
-    sound: true,
-    theme: 'light',
-    showHands: true,
-  };
+// ==================== PERSISTENT STATE (Instant Student Profiles + Magic Sync) ====================
+function loadProgress() {
+  return studentAuth.getActiveProfile().progress;
 }
 
-function getActiveStorageKey() {
-  if (driveSync.user && driveSync.user.email) {
-    return `bijoytype_pro_user_${driveSync.user.email.toLowerCase()}`;
-  }
-  return GUEST_STORAGE_KEY;
-}
-
-function loadProgress(key = getActiveStorageKey()) {
-  try {
-    let raw = localStorage.getItem(key);
-    // One-time seamless migration from legacy guest key
-    if (!raw && key === GUEST_STORAGE_KEY) {
-      raw = localStorage.getItem(LEGACY_STORAGE_KEY);
-      if (raw) localStorage.setItem(GUEST_STORAGE_KEY, raw);
-    }
-    if (raw) return { ...defaultProgress(), ...JSON.parse(raw) };
-  } catch (_) {}
-  return defaultProgress();
-}
-
-let driveSaveTimer = null;
-function saveProgress(syncNow = false) {
-  try {
-    localStorage.setItem(getActiveStorageKey(), JSON.stringify(state.progress));
-  } catch (_) {}
-
-  if (driveSync.user) {
-    clearTimeout(driveSaveTimer);
-    const delay = syncNow ? 0 : 900;
-    driveSaveTimer = setTimeout(() => {
-      driveSync.saveToDrive(state.progress).catch((err) => {
-        if (err && err.message === 'TOKEN_EXPIRED') {
-          showToast('Google সেশন শেষ হয়েছে — প্রগ্রেস লোকালি সেভ আছে, আবার লগইন করে সিঙ্ক করো।');
-        }
-      });
-    }, delay);
-  }
+function saveProgress() {
+  studentAuth.saveActiveProgress(state.progress);
+  renderAccountUI();
 }
 
 const state = {
@@ -188,6 +145,10 @@ const views = {
 
 // ==================== INIT ====================
 function init() {
+  // Auto-login & restore if opened via a Magic Sync Link (#sync=...)!
+  const restored = studentAuth.checkUrlSyncHash();
+  state.progress = loadProgress();
+
   applyTheme(state.progress.theme || 'light');
   sfx.enabled = state.progress.sound !== false;
   updateTopControls();
@@ -196,128 +157,111 @@ function init() {
   buildKeyboard($('sandbox-keyboard'), true);
   buildHandsSVG($('hands-svg-wrap'));
   populateCheatSheet();
-  driveSync.onChange(renderAccountUI);
-  renderAccountUI({
-    status: driveSync.status,
-    user: driveSync.user,
-    lastSyncedAt: driveSync.lastSyncedAt,
-    hasClientId: Boolean(driveSync.getClientId()),
-    isSignedIn: false,
-  });
+  renderAccountUI();
   renderDashboard();
   bindEvents();
+
+  if (restored) {
+    const done = Object.keys(restored.progress?.completed || {}).length;
+    showToast(`🎉 স্বাগতম ${restored.name}! তোমার প্রগ্রেস (${done}/${LESSONS.length} লেসন) লোড হয়েছে!`);
+  }
 }
 
-// ==================== GOOGLE DRIVE ACCOUNT UI ====================
-const GOOGLE_G_SVG = `
-  <svg viewBox="0 0 24 24" width="16" height="16" focusable="false">
-    <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
-    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
-    <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
-    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
-  </svg>
-`;
+// ==================== EASY 2-SECOND STUDENT ACCOUNT UI ====================
+function profileStats(prof) {
+  const entries = Object.values(prof.progress?.completed || {});
+  const done = entries.length;
+  const stars = entries.reduce((s, r) => s + (r.stars || 0), 0);
+  const bestWpm = entries.reduce((m, r) => Math.max(m, r.bestWpm || 0), 0);
+  return { done, stars, bestWpm, xp: prof.progress?.xp || 0 };
+}
 
-function renderAccountUI(snap) {
+function renderAccountUI() {
+  const prof = studentAuth.getActiveProfile();
   const btn = $('btn-account');
   const avatar = $('account-avatar');
   const label = $('account-label');
-  const dot = $('sync-dot');
-
   const signedOutPanel = $('acc-signed-out-panel');
   const signedInPanel = $('acc-signed-in-panel');
-  const fileWarn = $('acc-file-warning');
-  const setupDetails = $('client-id-setup-details');
 
-  $('current-origin-text').textContent = window.location.origin === 'null' ? 'http://localhost:8765' : window.location.origin;
-  fileWarn.hidden = !driveSync.isFileProtocol();
-  if (!snap.hasClientId && !driveSync.isFileProtocol()) {
-    setupDetails.open = true;
-  }
-  const existingId = driveSync.getClientId();
-  if (existingId && !$('google-client-id-input').value) {
-    $('google-client-id-input').value = existingId;
-  }
+  if (!prof.isGuest) {
+    const initial = Array.from(prof.name.trim())[0] || 'S';
+    const shortName = prof.name.trim().split(/\s+/)[0];
+    const st = profileStats(prof);
 
-  if (snap.user) {
     btn.classList.add('is-signed-in');
-    const firstName = (snap.user.name || 'Student').split(' ')[0];
-    label.textContent = firstName;
-    if (snap.user.picture) {
-      avatar.innerHTML = `<img src="${snap.user.picture}" alt="" referrerpolicy="no-referrer" />`;
-    } else {
-      avatar.textContent = firstName[0].toUpperCase();
-    }
-    dot.hidden = false;
-    dot.className = 'sync-dot' + (snap.status === 'syncing' ? ' is-syncing' : snap.status === 'error' ? ' is-error' : '');
+    avatar.textContent = initial.toUpperCase();
+    label.textContent = prof.roll ? `${shortName} (${prof.roll})` : shortName;
 
     signedOutPanel.hidden = true;
     signedInPanel.hidden = false;
-    $('acc-user-name').textContent = snap.user.name;
-    $('acc-user-email').textContent = snap.user.email;
-    const picEl = $('acc-user-pic');
-    const initEl = $('acc-user-initials');
-    if (snap.user.picture) {
-      picEl.src = snap.user.picture;
-      picEl.hidden = false;
-      initEl.hidden = true;
-    } else {
-      picEl.hidden = true;
-      initEl.hidden = false;
-      initEl.textContent = firstName[0].toUpperCase();
-    }
-
-    const badge = $('acc-sync-badge');
-    badge.classList.toggle('is-error', snap.status === 'error');
-    if (snap.status === 'syncing') {
-      badge.textContent = '⏳ Google Drive-এ সেভ হচ্ছে...';
-    } else if (snap.status === 'error') {
-      badge.textContent = '⚠️ সিঙ্ক করতে সমস্যা — আবার লগইন বা Sync বাটনে ক্লিক করো';
-    } else {
-      const timeStr = snap.lastSyncedAt
-        ? snap.lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        : '';
-      badge.textContent = `☁️ Google Drive-এ সিঙ্ক করা আছে${timeStr ? ` (${timeStr})` : ''}`;
-    }
+    $('acc-user-initials').textContent = initial.toUpperCase();
+    $('acc-user-name').textContent = prof.name;
+    $('acc-user-meta').textContent = `${prof.roll ? `রোল: ${prof.roll} • ` : ''}${st.done}/${LESSONS.length} লেসন • ★ ${st.stars} • ${st.bestWpm} WPM`;
   } else {
     btn.classList.remove('is-signed-in');
-    avatar.innerHTML = GOOGLE_G_SVG;
-    label.textContent = snap.status === 'signing_in' ? 'লগইন হচ্ছে...' : 'Google লগইন';
-    dot.hidden = true;
+    avatar.textContent = '👤';
+    label.textContent = 'স্টুডেন্ট লগইন';
     signedOutPanel.hidden = false;
     signedInPanel.hidden = true;
   }
+
+  // Render saved students on this PC for 1-click switching
+  const students = studentAuth.getAllStudents();
+  const savedWrap = $('saved-students-wrap');
+  const savedList = $('saved-students-list');
+  if (students.length) {
+    savedWrap.hidden = false;
+    savedList.innerHTML = students
+      .map((s) => {
+        const st = profileStats(s);
+        const initCh = (Array.from(s.name.trim())[0] || 'S').toUpperCase();
+        return `
+          <div class="saved-stu-row">
+            <div class="saved-stu-info">
+              <span class="saved-stu-badge">${initCh}</span>
+              <span class="saved-stu-text">
+                <strong>${s.name}${s.roll ? ` (${s.roll})` : ''}</strong>
+                <small>${st.done}/${LESSONS.length} লেসন • ★ ${st.stars} • ${st.bestWpm} WPM</small>
+              </span>
+            </div>
+            <button type="button" class="btn-small" data-switch-stu="${s.id}">লগইন ▶</button>
+          </div>
+        `;
+      })
+      .join('');
+  } else {
+    savedWrap.hidden = true;
+    savedList.innerHTML = '';
+  }
+
+  // Render Teacher Class Report
+  $('teacher-student-count').textContent = String(students.length);
+  const reportList = $('teacher-report-list');
+  if (!students.length) {
+    reportList.innerHTML = '<p class="report-empty">এখনো কোনো স্টুডেন্ট লগইন করেনি। নাম দিয়ে লগইন করলেই এখানে ক্লাস রিপোর্ট তৈরি হবে!</p>';
+  } else {
+    reportList.innerHTML = students
+      .map((s, idx) => {
+        const st = profileStats(s);
+        return `
+          <div class="report-row">
+            <span><strong>#${idx + 1} ${s.name}</strong>${s.roll ? ` (${s.roll})` : ''}</span>
+            <span>${st.done}/${LESSONS.length} • ★ ${st.stars} • <strong>${st.bestWpm} WPM</strong></span>
+          </div>
+        `;
+      })
+      .join('');
+  }
 }
 
-async function triggerGoogleSignIn() {
-  try {
-    const { user, remoteProgress } = await driveSync.signIn('select_account');
-    // Merge: user's saved local cache + current session progress + Drive cloud progress
-    const userLocal = loadProgress(getActiveStorageKey());
-    const guestHasWork = Object.keys(state.progress.completed || {}).length > 0;
-    const localCombined = guestHasWork ? mergeProgress(userLocal, state.progress) : userLocal;
-    state.progress = mergeProgress(localCombined, remoteProgress);
-
-    applyTheme(state.progress.theme || 'light');
-    sfx.enabled = state.progress.sound !== false;
-    saveProgress(true);
-    renderDashboard();
-    $('account-dialog').close();
-    showToast(`স্বাগতম, ${user.name.split(' ')[0]}! Google Drive সিঙ্ক চালু হয়েছে ☁️`);
-  } catch (err) {
-    const code = err?.message || '';
-    if (code === 'MISSING_CLIENT_ID') {
-      $('client-id-setup-details').open = true;
-      $('google-client-id-input').focus();
-      showToast('প্রথমে নিচে Google Client ID পেস্ট করে সেভ করো!');
-    } else if (code === 'FILE_PROTOCOL') {
-      showToast('Google লগইনের জন্য http://localhost:8765 বা অনলাইন URL থেকে ওপেন করো।');
-    } else if (code === 'GIS_NOT_LOADED') {
-      showToast('ইন্টারনেট সংযোগ চেক করো — Google Login স্ক্রিপ্ট লোড হয়নি।');
-    } else if (code !== 'popup_closed_by_user') {
-      showToast(`Google লগইন সম্পন্ন হয়নি (${code || 'error'})`);
-    }
-  }
+function applyProfileSwitch(prof) {
+  state.progress = prof.progress;
+  applyTheme(state.progress.theme || 'light');
+  sfx.enabled = state.progress.sound !== false;
+  updateTopControls();
+  renderAccountUI();
+  renderDashboard();
 }
 
 function applyTheme(theme) {
@@ -1101,75 +1045,125 @@ function bindEvents() {
     if (e.target === csDialog) csDialog.close();
   });
 
-  // Google Drive Account & Sync modal
+  // Easy 2-Second Student Account & Magic Sync modal
   const accDialog = $('account-dialog');
-  $('btn-account').addEventListener('click', () => accDialog.showModal());
+  $('btn-account').addEventListener('click', () => {
+    renderAccountUI();
+    accDialog.showModal();
+    if (studentAuth.getActiveProfile().isGuest) {
+      $('stu-name-input').focus();
+    }
+  });
   $('btn-close-account').addEventListener('click', () => accDialog.close());
   accDialog.addEventListener('click', (e) => {
     if (e.target === accDialog) accDialog.close();
   });
 
-  $('btn-google-signin').addEventListener('click', () => triggerGoogleSignIn());
-
-  $('client-id-form').addEventListener('submit', (e) => {
+  // 2-Second Student Login Submit
+  $('student-login-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    const val = $('google-client-id-input').value.trim();
-    if (!val || !val.includes('.apps.googleusercontent.com')) {
-      showToast('সঠিক Google Client ID দাও (শেষে .apps.googleusercontent.com থাকবে)');
+    const name = $('stu-name-input').value.trim();
+    const roll = $('stu-roll-input').value.trim();
+    if (!name) {
+      showToast('দয়া করে তোমার নাম লেখো!');
       return;
     }
-    driveSync.setClientId(val);
-    $('client-id-setup-details').open = false;
-    showToast('Client ID সেভ হয়েছে! এখন Sign in with Google ক্লিক করো।');
-  });
-
-  $('btn-copy-origin').addEventListener('click', async () => {
-    const origin = $('current-origin-text').textContent;
-    try {
-      await navigator.clipboard.writeText(origin);
-      showToast(`কপি হয়েছে: ${origin}`);
-    } catch (_) {
-      showToast(origin);
-    }
-  });
-
-  $('btn-sync-now').addEventListener('click', async () => {
-    try {
-      await driveSync.saveToDrive(state.progress);
-      showToast('Google Drive-এ প্রগ্রেস সিঙ্ক সম্পন্ন ☁️');
-    } catch (err) {
-      if (err?.message === 'TOKEN_EXPIRED') {
-        await triggerGoogleSignIn();
-      } else {
-        showToast('Drive সিঙ্ক ব্যর্থ হয়েছে — ইন্টারনেট চেক করো।');
-      }
-    }
-  });
-
-  $('btn-google-signout').addEventListener('click', () => {
-    driveSync.signOut();
-    // Switch cleanly back to Guest storage so the next student at this lab PC never mixes progress!
-    state.progress = loadProgress(GUEST_STORAGE_KEY);
-    applyTheme(state.progress.theme || 'light');
-    sfx.enabled = state.progress.sound !== false;
-    renderDashboard();
+    const prof = studentAuth.loginStudent(name, roll);
+    $('stu-name-input').value = '';
+    $('stu-roll-input').value = '';
+    applyProfileSwitch(prof);
     accDialog.close();
-    showToast('সাইন আউট সম্পন্ন! পরের স্টুডেন্ট এখন লগইন করতে পারবে।');
+    showToast(`স্বাগতম, ${prof.name}! প্র্যাকটিস শুরু করো 🚀`);
+  });
+
+  // 1-Click Switch to Saved Student on this PC
+  $('saved-students-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-switch-stu]');
+    if (!btn) return;
+    const prof = studentAuth.switchProfile(btn.dataset.switchStu);
+    if (prof) {
+      applyProfileSwitch(prof);
+      accDialog.close();
+      showToast(`${prof.name}-এর প্রোফাইলে সুইচ করা হয়েছে!`);
+    }
+  });
+
+  // Switch Student / Logout button (for next student on shared lab PC)
+  $('btn-switch-student').addEventListener('click', () => {
+    const guest = studentAuth.logoutToGuest();
+    applyProfileSwitch(guest);
+    $('stu-name-input').focus();
+    showToast('পরের স্টুডেন্ট এখন নাম লিখে বা তালিকা থেকে লগইন করতে পারবে!');
+  });
+
+  // 1-Click Copy Magic Sync Link
+  $('btn-copy-magic-link').addEventListener('click', async () => {
+    const { link } = studentAuth.generateSyncData();
+    try {
+      await navigator.clipboard.writeText(link);
+      showToast('🔗 ম্যাজিক লিংক কপি হয়েছে! WhatsApp বা Google Drive-এ পেস্ট করে রাখো।');
+    } catch (_) {
+      window.prompt('লিংকটি কপি করো (Ctrl+C / Cmd+C):', link);
+    }
+  });
+
+  // 1-Click Save/Send to WhatsApp ("Message Yourself" or Teacher)
+  $('btn-whatsapp-sync').addEventListener('click', () => {
+    const prof = studentAuth.getActiveProfile();
+    const st = profileStats(prof);
+    const { link } = studentAuth.generateSyncData(prof);
+    const msg = `⌨️ BijoyType Pro — ${prof.name}${prof.roll ? ` (${prof.roll})` : ''}\n📊 সম্পন্ন: ${st.done}/${LESSONS.length} লেসন | ★ ${st.stars} | সেরা গতি: ${st.bestWpm} WPM\n\n👇 অন্য পিসি বা ফোনে আমার প্রগ্রেস চালু করতে ক্লিক করো:\n${link}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+  });
+
+  // Import Progress from Magic Link or Sync Code
+  $('sync-import-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const raw = $('sync-code-input').value.trim();
+    try {
+      const prof = studentAuth.importFromSyncInput(raw);
+      $('sync-code-input').value = '';
+      applyProfileSwitch(prof);
+      accDialog.close();
+      const st = profileStats(prof);
+      showToast(`🎉 ${prof.name}-এর প্রগ্রেস (${st.done}/${LESSONS.length} লেসন, ★ ${st.stars}) লোড হয়েছে!`);
+    } catch (_) {
+      showToast('সঠিক Magic Sync Link বা Code পেস্ট করো!');
+    }
+  });
+
+  // Teacher Class Report Excel CSV Download
+  $('btn-export-csv').addEventListener('click', () => {
+    const students = studentAuth.getAllStudents();
+    if (!students.length) {
+      showToast('এখনো কোনো স্টুডেন্ট প্রোফাইল নেই!');
+      return;
+    }
+    const csv = studentAuth.buildTeacherCSV();
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `bijoytype-class-report-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('📥 Excel ক্লাস রিপোর্ট (.csv) ডাউনলোড হয়েছে!');
   });
 
   // Offline JSON Backup Export / Import
   $('btn-export-json').addEventListener('click', () => {
+    const prof = studentAuth.getActiveProfile();
     const payload = {
       app: 'BijoyType Pro',
       exportedAt: new Date().toISOString(),
-      student: driveSync.user ? { name: driveSync.user.name, email: driveSync.user.email } : { name: 'Guest' },
+      student: { name: prof.name, roll: prof.roll },
       progress: state.progress,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    const tag = driveSync.user ? driveSync.user.name.replace(/\s+/g, '_') : 'guest';
+    const tag = (prof.name || 'guest').replace(/\s+/g, '_');
     a.download = `bijoytype-progress-${tag}.json`;
     a.click();
     URL.revokeObjectURL(url);
@@ -1181,9 +1175,16 @@ function bindEvents() {
     if (!file) return;
     try {
       const parsed = JSON.parse(await file.text());
-      state.progress = mergeProgress(state.progress, parsed);
-      saveProgress(true);
-      renderDashboard();
+      if (parsed?.student?.name && parsed.student.name !== 'Guest') {
+        const prof = studentAuth.loginStudent(parsed.student.name, parsed.student.roll || '');
+        prof.progress = mergeProgress(prof.progress, parsed);
+        studentAuth.saveActiveProgress(prof.progress);
+        applyProfileSwitch(prof);
+      } else {
+        state.progress = mergeProgress(state.progress, parsed);
+        saveProgress();
+        renderDashboard();
+      }
       showToast('ব্যাকআপ থেকে প্রগ্রেস লোড হয়েছে!');
     } catch (_) {
       showToast('সঠিক BijoyType Pro .json ফাইল সিলেক্ট করো।');

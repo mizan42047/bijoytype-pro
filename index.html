@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BijoyType Pro — বিজয় বায়ান্নো টাইপিং টিউটর</title>
   <link rel="stylesheet" href="./styles.css" />
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
@@ -56,17 +55,9 @@
           <span id="theme-icon" aria-hidden="true">🌙</span>
         </button>
 
-        <button type="button" id="btn-account" class="account-btn" aria-label="Google Drive Login & Sync">
-          <span id="account-avatar" class="account-avatar" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" focusable="false">
-              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
-              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
-              <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
-              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
-            </svg>
-          </span>
-          <span id="account-label" class="account-label">Google লগইন</span>
-          <span id="sync-dot" class="sync-dot" hidden aria-hidden="true"></span>
+        <button type="button" id="btn-account" class="account-btn" aria-label="Student Login & Progress Sync">
+          <span id="account-avatar" class="account-avatar" aria-hidden="true">👤</span>
+          <span id="account-label" class="account-label">স্টুডেন্ট লগইন</span>
         </button>
       </div>
     </div>
@@ -334,96 +325,83 @@
     </div>
   </dialog>
 
-  <!-- ================= GOOGLE DRIVE ACCOUNT & SYNC DIALOG ================= -->
+  <!-- ================= EASY 2-SECOND STUDENT ACCOUNT & MAGIC SYNC DIALOG ================= -->
   <dialog id="account-dialog" class="modal-dialog" aria-labelledby="acc-title">
     <div class="modal-content">
       <div class="modal-header">
         <div>
-          <h2 id="acc-title">☁️ Google Drive প্রগ্রেস সিঙ্ক</h2>
-          <p class="modal-desc">কোনো ডাটাবেজ ছাড়াই প্রতিটি স্টুডেন্টের প্রগ্রেস নিজের Google Drive-এ সেভ থাকবে</p>
+          <h2 id="acc-title">👤 স্টুডেন্ট লগইন ও প্রগ্রেস সিঙ্ক</h2>
+          <p class="modal-desc">কোনো পাসওয়ার্ড বা সেটআপ ছাড়াই নাম দিয়ে লগইন করো ও ১ ক্লিকে প্রগ্রেস অন্য পিসিতে নাও!</p>
         </div>
-        <button type="button" id="btn-close-account" class="btn-ghost" aria-label="Close account modal">✕ বন্ধ</button>
+        <button type="button" id="btn-close-account" class="btn-ghost" aria-label="Close student modal">✕ বন্ধ</button>
       </div>
 
-      <!-- Signed-Out View -->
+      <!-- Panel A: Instant 2-Second Login / Switcher -->
       <div id="acc-signed-out-panel" class="acc-panel">
-        <div class="acc-privacy-note">
-          <strong>🔒 ১০০% প্রাইভেট ও নিরাপদ:</strong> এই অ্যাপ শুধু স্টুডেন্টের Drive-এর গোপন <code>appDataFolder</code>-এ একটি ছোট JSON ফাইল (<code>bijoytype-progress.json</code>) সেভ করে। স্টুডেন্টের অন্য কোনো ফাইল দেখতে বা ছুঁতে পারে না।
-        </div>
-
-        <div id="acc-file-warning" class="acc-warn-box" hidden>
-          ⚠️ Google লগইন <code>file://</code> থেকে কাজ করে না। ল্যাবে <code>http://localhost:8765</code> অথবা অনলাইন লিংক (GitHub Pages / Netlify) থেকে ওপেন করো। অফলাইনের জন্য নিচের JSON ব্যাকআপ ব্যবহার করতে পারো।
-        </div>
-
-        <button type="button" id="btn-google-signin" class="btn-google-full">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
-            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
-            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
-            <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
-            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
-          </svg>
-          <span>Sign in with Google (Drive Sync চালু করো)</span>
-        </button>
-
-        <details id="client-id-setup-details" class="setup-details">
-          <summary>⚙️ টিচার সেটআপ: Google Client ID যুক্ত করো (একবারই করতে হবে)</summary>
-          <div class="setup-body">
-            <ol class="setup-steps">
-              <li><a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a>-এ গিয়ে নতুন ফ্রি প্রজেক্ট বানাও ও <strong>Google Drive API</strong> চালু করো।</li>
-              <li><strong>OAuth Consent Screen</strong> → External সিলেক্ট করে অ্যাপের নাম (<code>BijoyType Pro</code>) দাও এবং Scope-এ <code>drive.appdata</code> যোগ করো।</li>
-              <li><strong>Credentials → Create OAuth Client ID → Web Application</strong> বেছে নিয়ে <em>Authorized JavaScript Origins</em>-এ এই লিংকটি দাও:
-                <div class="origin-copy-row">
-                  <code id="current-origin-text">http://localhost:8765</code>
-                  <button type="button" id="btn-copy-origin" class="btn-small">কপি</button>
-                </div>
-              </li>
-              <li>তৈরি হওয়া <strong>Client ID</strong> নিচে পেস্ট করে সেভ করো (অথবা স্থায়ীভাবে <code>drive-sync.js</code>-এ বসিয়ে দাও):</li>
-            </ol>
-
-            <form id="client-id-form" class="client-id-form">
-              <label for="google-client-id-input">Google OAuth Client ID</label>
-              <span id="client-id-hint" class="field-hint">যেমন: 1234567890-xxxx.apps.googleusercontent.com</span>
-              <div class="client-id-row">
-                <input id="google-client-id-input" type="text" aria-describedby="client-id-hint" placeholder="xxxx.apps.googleusercontent.com" />
-                <button type="submit" class="btn-primary">সেভ</button>
-              </div>
-            </form>
+        <form id="student-login-form" class="login-form-card">
+          <div class="login-fields-row">
+            <div class="field-group field-name">
+              <label for="stu-name-input">তোমার নাম *</label>
+              <input id="stu-name-input" type="text" required placeholder="যেমন: রহিম উদ্দিন" autocomplete="name" />
+            </div>
+            <div class="field-group field-roll">
+              <label for="stu-roll-input">রোল / ব্যাচ</label>
+              <input id="stu-roll-input" type="text" placeholder="যেমন: 101" />
+            </div>
           </div>
-        </details>
+          <button type="submit" class="btn-primary btn-lg login-submit-btn">✅ লগইন করো ও প্র্যাকটিস শুরু করো</button>
+        </form>
+
+        <div id="saved-students-wrap" class="saved-students-wrap" hidden>
+          <h3 class="mini-section-title">🖥️ এই পিসির স্টুডেন্টরা (১ ক্লিকে লগইন):</h3>
+          <div id="saved-students-list" class="saved-students-list"></div>
+        </div>
+
+        <form id="sync-import-form" class="sync-import-card">
+          <label for="sync-code-input">🔗 অন্য পিসি থেকে প্রগ্রেস আনো (Magic Link বা Code পেস্ট করো)</label>
+          <div class="client-id-row">
+            <input id="sync-code-input" type="text" placeholder="https://...#sync=... অথবা কোড পেস্ট করো" />
+            <button type="submit" class="btn-secondary">লোড</button>
+          </div>
+        </form>
       </div>
 
-      <!-- Signed-In View -->
+      <!-- Panel B: Logged-In Student Profile + 1-Click Magic Sync -->
       <div id="acc-signed-in-panel" class="acc-panel" hidden>
         <div class="student-profile-card">
-          <img id="acc-user-pic" class="student-pic" src="" alt="" width="48" height="48" hidden />
-          <div id="acc-user-initials" class="student-initials" aria-hidden="true">S</div>
+          <div id="acc-user-initials" class="student-initials" aria-hidden="true">র</div>
           <div class="student-info">
-            <strong id="acc-user-name">Student</strong>
-            <span id="acc-user-email">student@gmail.com</span>
-            <span id="acc-sync-badge" class="sync-status-badge">☁️ Google Drive-এ সিঙ্ক করা আছে</span>
+            <strong id="acc-user-name">রহিম উদ্দিন</strong>
+            <span id="acc-user-meta">রোল: 101 • 0/16 লেসন • ★ 0</span>
+          </div>
+          <button type="button" id="btn-switch-student" class="btn-small">🔄 অন্য স্টুডেন্ট</button>
+        </div>
+
+        <div class="magic-sync-box">
+          <h3>✨ অন্য পিসি, ফোন বা Google Drive-এ প্রগ্রেস নাও (১ ক্লিকে!)</h3>
+          <p class="magic-sync-desc">
+            নিচের বাটনে ক্লিক করে তোমার <strong>Magic Sync Link</strong> কপি করো বা নিজের WhatsApp / Google Drive-এ সেভ রাখো। বাসায় বা অন্য ল্যাব পিসিতে ওই লিংকে ক্লিক করলেই অটোমেটিক লগইন হয়ে সব স্টার ও WPM ফিরে আসবে!
+          </p>
+          <div class="magic-actions">
+            <button type="button" id="btn-copy-magic-link" class="btn-primary">🔗 ম্যাজিক লিংক কপি করো</button>
+            <button type="button" id="btn-whatsapp-sync" class="btn-whatsapp">💬 WhatsApp-এ সেভ</button>
           </div>
         </div>
+      </div>
 
-        <div class="acc-signed-actions">
-          <button type="button" id="btn-sync-now" class="btn-primary">🔄 এখনই Drive Sync করো</button>
-          <button type="button" id="btn-google-signout" class="btn-secondary">🚪 সাইন আউট (পরের স্টুডেন্টের জন্য)</button>
+      <!-- Teacher Class Report (All Students on This PC + Excel CSV Export) -->
+      <details id="teacher-report-details" class="setup-details">
+        <summary>📊 টিচার ক্লাস রিপোর্ট ও Excel ডাউনলোড (<span id="teacher-student-count">0</span> জন স্টুডেন্ট)</summary>
+        <div class="setup-body">
+          <div id="teacher-report-list" class="teacher-report-list"></div>
+          <div class="backup-actions">
+            <button type="button" id="btn-export-csv" class="btn-primary">📥 Excel রিপোর্ট (.csv)</button>
+            <button type="button" id="btn-export-json" class="btn-small">⬇️ ব্যাকআপ (.json)</button>
+            <label class="btn-small file-import-label" for="input-import-json">⬆️ লোড (.json)</label>
+            <input type="file" id="input-import-json" accept="application/json,.json" hidden />
+          </div>
         </div>
-
-        <p class="lab-tip">
-          💡 <strong>ল্যাব টিপস:</strong> ক্লাস শেষে সাইন আউট করলে এই পিসি থেকে তোমার সেশন ক্লিয়ার হয়ে যাবে, কিন্তু তোমার সব স্টার ও WPM নিরাপদে নিজের Google Drive-এ জমা থাকবে।
-        </p>
-      </div>
-
-      <!-- Offline Backup Section (Always Available) -->
-      <div class="backup-divider">
-        <span>অফলাইন ব্যাকআপ (ইন্টারনেট না থাকলে)</span>
-      </div>
-      <div class="backup-actions">
-        <button type="button" id="btn-export-json" class="btn-small">⬇️ প্রগ্রেস ডাউনলোড (.json)</button>
-        <label class="btn-small file-import-label" for="input-import-json">⬆️ ব্যাকআপ লোড (.json)</label>
-        <input type="file" id="input-import-json" accept="application/json,.json" hidden />
-        <a href="./privacy.html" target="_blank" rel="noopener" class="btn-ghost privacy-link">🔒 Privacy Policy</a>
-      </div>
+      </details>
     </div>
   </dialog>
 
@@ -432,7 +410,7 @@
   <script defer src="./bijoy-engine.js"></script>
   <script defer src="./lessons.js"></script>
   <script defer src="./bn-symbols.js"></script>
-  <script defer src="./drive-sync.js"></script>
+  <script defer src="./student-auth.js"></script>
   <script defer src="./app.js"></script>
 </body>
 </html>
